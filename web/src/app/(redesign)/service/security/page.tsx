@@ -47,13 +47,14 @@ const APPROACH: ValueCardItem[] = [
   },
 ];
 
-/** 診断対象（既存は Bootstrap Icons。アイコンフォントを読み込まないためインライン SVG に置き換え） */
+/** 診断対象（2026-12 に診断資料 11p に合わせて更新。モバイルアプリとクラウド設定診断は資料に無いため外した。既存は Bootstrap Icons。アイコンフォントを読み込まないためインライン SVG に置き換え） */
 const TARGETS = [
-  { icon: "globe", label: "Webアプリ（Laravel, Rails, Node.js など）" },
-  { icon: "phone", label: "モバイルアプリ（iOS / Android / Flutter）" },
-  { icon: "diagram", label: "API / GraphQL / 外部連携" },
-  { icon: "gear", label: "管理画面・社内システム" },
-  { icon: "cloud", label: "クラウド設定診断（GCP / AWS）" },
+  { icon: "globe", label: "Webサイト（問い合わせフォームなど）" },
+  { icon: "user", label: "会員サイト（ログイン・マイページ）" },
+  { icon: "cart", label: "EC（カート・注文・決済）" },
+  { icon: "calendar", label: "予約システム（申込・変更・キャンセル）" },
+  { icon: "gear", label: "管理画面（権限・管理機能）" },
+  { icon: "diagram", label: "API / SaaS（REST・GraphQLなど）" },
 ] as const;
 
 const WHY_US: ValueCardItem[] = [
@@ -61,13 +62,13 @@ const WHY_US: ValueCardItem[] = [
     num: "01",
     kicker: "Integrate",
     title: "開発と診断を一社完結",
-    desc: "「外部に委託せず、開発と診断を自社で行う」ため、情報漏洩リスクが低く、開発者との連携スピードも圧倒的。",
+    desc: "開発と診断をOBFallがまとめてお引き受けします。窓口が1つなので、見つかった問題をすぐ開発者へ伝え、改修まで続けて進められます。",
   },
   {
     num: "02",
     kicker: "Validation",
     title: "実践経験に基づく検証",
-    desc: "診断員は全員が現役エンジニア。脆弱性の発生要因をコード・構成レベルで分析し、修正コストを最小限に抑える提案を行います。",
+    desc: "経験を積んだホワイトハッカー本人が診断します。脆弱性の発生要因をコード・構成レベルで分析し、修正コストを最小限に抑える提案を行います。",
   },
   {
     num: "03",
@@ -105,11 +106,15 @@ const STEPS: StepItem[] = [
 const REPORTS = [
   {
     who: "経営者の方へ",
+    image: "/image/report_sample_1.jpg",
+    alt: "報告書サンプル。総合評価とAからEの評価基準のページ",
     title: "「どれくらい危ないか」が分かる",
     items: ["A〜Eの総合評価とリスクレベル", "どこから対応するかの優先順位"],
   },
   {
     who: "開発者の方へ",
+    image: "/image/report_sample_2.jpg",
+    alt: "報告書サンプル。指摘事項の説明、確認手順、対策のページ",
     title: "「どこを、どう直すか」が分かる",
     items: ["そのまま確認できる再現手順", "何をどう直すかを明記した対策案", "問題箇所をURL単位で特定した対象リクエスト"],
   },
@@ -148,6 +153,14 @@ const CATEGORIES = [
   "APIアクセス制御",
 ];
 
+/** 診断担当者（診断資料 10p。匿名プロフィール） */
+const ASSESSOR = [
+  { label: "担当", value: "OBFall 外部役員／脆弱性診断担当" },
+  { label: "経歴", value: "大手セキュリティ会社出身。大手インターネット企業向けのセキュリティ研修も担当" },
+  { label: "実績", value: "3大メガバンクでの案件、大手ECカートSaaSの大規模案件など、100案件以上" },
+  { label: "診断種別", value: "Webアプリケーション診断（REST API・GraphQL等のAPI診断を含む）" },
+];
+
 /**
  * セキュリティ対策 GET /service/security（リデザイン版。service/contract の構成を流用）
  * 2026-12: 名称を「脆弱性診断」から変更し、選び方・セルフチェック・流れ・報告書・料金を追加
@@ -167,7 +180,7 @@ export default function ServiceSecurityPage() {
             <p>
               私たちは、「開発を理解するセキュリティ専門チーム」として、
               <br className="hidden lg:inline" />
-              Webアプリ・モバイルアプリ・APIなどの脆弱性診断を提供しています。
+              Webアプリ・API・管理画面などの脆弱性診断を提供しています。
               <br className="hidden lg:inline" />
               開発現場の構造を理解したうえで&quot;攻撃者の視点&quot;からリスクを特定し、
               <br className="hidden lg:inline" />
@@ -295,6 +308,11 @@ export default function ServiceSecurityPage() {
                       <li key={t}>{t}</li>
                     ))}
                   </ul>
+                  <figure className="mt-space-lg">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={r.image} alt={r.alt} width={1144} height={1440} loading="lazy" className="h-auto w-full border border-surface-container-high shadow-sm" />
+                    <figcaption className="mt-space-sm text-xs text-on-surface-variant">報告書サンプル（一部）</figcaption>
+                  </figure>
                 </article>
               ))}
             </div>
@@ -365,6 +383,24 @@ export default function ServiceSecurityPage() {
           </div>
         </section>
 
+        {/* 診断担当者 */}
+        <section className="relative w-full overflow-clip bg-surface-container-lowest py-space-2xl lg:py-space-3xl">
+          <div className="wrap relative z-10">
+            <SectionTitle kicker="Our Assessor" title="経験を積んだホワイトハッカー本人が診断します" className="mb-space-2xl" />
+            <dl className="border-t border-outline-variant/40">
+              {ASSESSOR.map((a) => (
+                <div key={a.label} className="flex flex-col gap-space-xs border-b border-outline-variant/40 py-space-md md:flex-row md:gap-space-xl">
+                  <dt className="text-sm font-medium text-on-surface md:w-40 md:shrink-0 lg:text-base">{a.label}</dt>
+                  <dd className="text-sm leading-relaxed text-on-surface-variant md:flex-1 lg:text-base">{a.value}</dd>
+                </div>
+              ))}
+            </dl>
+            <div className="mt-space-lg">
+              <CardLink href="/achievements/security">診断の実績を見る</CardLink>
+            </div>
+          </div>
+        </section>
+
         <ContactCta
           title="まずは、重要なところだけでも確認しませんか"
           desc="診断の範囲が決まっていなくても大丈夫です。お見積りの前に、ホワイトハッカーが無料で診断対象を整理します。"
@@ -379,7 +415,7 @@ export default function ServiceSecurityPage() {
   );
 }
 
-/** 診断対象のアイコン（線画の簡易 SVG。Bootstrap Icons の globe / phone / diagram-3 / gear / cloud に相当） */
+/** 診断対象のアイコン（線画の簡易 SVG。Bootstrap Icons の globe / person / cart / calendar / gear / diagram-3 に相当） */
 function TargetIcon({ kind }: { kind: (typeof TARGETS)[number]["icon"] }) {
   const common = { className: "h-5 w-5", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.6, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true };
   switch (kind) {
@@ -390,11 +426,26 @@ function TargetIcon({ kind }: { kind: (typeof TARGETS)[number]["icon"] }) {
           <path d="M3 12h18M12 3c2.5 2.7 2.5 15.3 0 18M12 3c-2.5 2.7-2.5 15.3 0 18" />
         </svg>
       );
-    case "phone":
+    case "user":
       return (
         <svg {...common}>
-          <rect x="7" y="2.5" width="10" height="19" rx="2" />
-          <path d="M11 18h2" />
+          <circle cx="12" cy="8" r="4" />
+          <path d="M4.5 20.5a7.5 7.5 0 0 1 15 0" />
+        </svg>
+      );
+    case "cart":
+      return (
+        <svg {...common}>
+          <path d="M2.5 4h2.6l2.4 11h10.2l2.1-8H6" />
+          <circle cx="9" cy="19" r="1.4" />
+          <circle cx="16.5" cy="19" r="1.4" />
+        </svg>
+      );
+    case "calendar":
+      return (
+        <svg {...common}>
+          <rect x="3.5" y="5" width="17" height="15.5" rx="2" />
+          <path d="M3.5 10h17M8 2.8V7M16 2.8V7" />
         </svg>
       );
     case "diagram":
@@ -411,12 +462,6 @@ function TargetIcon({ kind }: { kind: (typeof TARGETS)[number]["icon"] }) {
         <svg {...common}>
           <circle cx="12" cy="12" r="3" />
           <path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" />
-        </svg>
-      );
-    case "cloud":
-      return (
-        <svg {...common}>
-          <path d="M7 18a4 4 0 0 1-.5-8A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z" />
         </svg>
       );
   }

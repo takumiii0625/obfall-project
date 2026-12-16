@@ -14,7 +14,7 @@ export type PlanCardItem = {
 
 /**
  * 料金プランのカード（セキュリティ対策・継続的ペネトレーションテスト・YUEN で共用）。
- * おすすめのプランだけ上の線を太くし、ラベルを付ける。
+ * おすすめのプランだけ上の線を太くし、右上の角にラベルを付ける（幅の狭い 4 列でも段がずれないよう、見出しとは別に置く）。
  */
 export default function PlanCard({ name, price, unit, priceText, note, features, recommended = false }: PlanCardItem) {
   return (
@@ -25,7 +25,7 @@ export default function PlanCard({ name, price, unit, priceText, note, features,
     >
       <div className="flex min-h-7 flex-wrap items-center justify-between gap-space-sm">
         <h3 className="font-serif-jp text-lg font-bold text-on-surface">{name}</h3>
-        {recommended ? <span className="rounded-full bg-primary px-3 py-0.5 text-[11px] font-bold tracking-wider text-on-primary">おすすめ</span> : null}
+        {recommended ? <span className="absolute top-0 right-0 rounded-bl-lg bg-primary px-3 py-1 text-[11px] font-bold tracking-wider text-on-primary">おすすめ</span> : null}
       </div>
       <p className="mt-space-md flex min-h-12 items-baseline gap-1 text-primary">
         {price ? (

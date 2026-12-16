@@ -7,6 +7,7 @@ import LeadStatement from "@/components/redesign/LeadStatement";
 import SectionTitle from "@/components/redesign/SectionTitle";
 import BleedWord from "@/components/redesign/BleedWord";
 import ValueCard, { type ValueCardItem } from "@/components/redesign/ValueCard";
+import PlanCard, { type PlanCardItem } from "@/components/redesign/PlanCard";
 import StepFlow, { type StepItem } from "@/components/redesign/StepFlow";
 import FaqList, { type FaqItem } from "@/components/redesign/FaqList";
 import ContactCta from "@/components/redesign/ContactCta";
@@ -99,19 +100,27 @@ const STEPS: StepItem[] = [
   { title: "全社展開", period: "必要に応じて", desc: "他部署・拠点に広げ、既存のシステムやデータとつなぎます。" },
 ];
 
-/** 金額は AWLL 社の掲載許可を確認できるまで載せない */
+/** AWLL Studio の料金（サービス資料 2026年12月 9p）。公開前に AWLL 社の掲載許可と、税別・税込の確認が必要 */
+const PLANS: PlanCardItem[] = [
+  { name: "エントリー", price: "5", unit: "万円/月", note: "ユーザー目安 1〜5名", features: ["画面・DB 各5", "ストレージ 5GB", "AIトークン 500万/月", "メールサポート"] },
+  { name: "ライト", price: "15", unit: "万円/月", note: "ユーザー目安 6〜15名", features: ["画面・DB 各15", "ストレージ 10GB", "AIトークン 1,000万/月", "定例MTG＋メールサポート"] },
+  { name: "スタンダード", price: "30", unit: "万円/月", note: "ユーザー目安 16〜100名", features: ["画面・DB 各100", "ストレージ 20GB", "AIトークン 2,000万/月", "定例MTG＋メールサポート"], recommended: true },
+  { name: "エンタープライズ", priceText: "お見積り", note: "ユーザー目安 101名〜", features: ["画面・DBは都度お見積り", "ストレージ・AIトークンもご相談", "専任サポート"] },
+];
+
 const COSTS = [
-  { label: "AWLL Studio 利用料", value: "月額制。ご利用の人数や画面数に合わせてプランをご提案します。" },
-  { label: "初期構築", value: "業務の範囲に合わせてお見積りします。" },
-  { label: "保守", value: "運用開始後のお問い合わせ対応や、新しい画面のご相談を承ります。" },
+  { label: "初期構築（OBFall）", value: "業務の範囲に合わせてお見積りします。" },
+  { label: "保守（OBFall） 月7万円", value: "チャットでのお問い合わせに対応します。" },
+  { label: "保守（OBFall） 月10万円", value: "上記に加えて、新しい画面のご相談と月1回のMTGを行います。" },
 ];
 
 const FAQS: FaqItem[] = [
   { q: "今あるExcelのデータは移せますか？", a: "はい。CSVで取り込み、業務のつながりに合わせて整理します。" },
   { q: "会計や給与のシステムは、そのまま使えますか？", a: "残したまま、CSV・APIでつなげられます。連携の作り込みはOBFallが対応します。" },
   { q: "IT担当者がいなくても使えますか？", a: "構築はOBFallが行います。使い始めてからの変更も、画面のフォーム操作で行えます。" },
-  { q: "まず小さく試したいのですが。", a: "1業務・1部署から始められます。つながる業務を少しずつ足していけます。" },
+  { q: "まず小さく試したいのですが。", a: "1業務・1部署から始められます。30日間の無料お試しもあります。" },
   { q: "セキュリティは大丈夫ですか？", a: "テナント間のデータは完全に分離され、権限管理に対応しています。国内データセンターで運用しています。" },
+  { q: "アカウントごとに料金はかかりますか？", a: "かかりません。プランごとにユーザー数の目安があります。" },
 ];
 
 /**
@@ -263,6 +272,16 @@ export default function ServiceSystemPage() {
         <section id="price" className="relative w-full scroll-mt-20 overflow-clip border-b border-surface-container-high bg-surface-container-lowest py-space-2xl lg:py-space-3xl">
           <div className="wrap relative z-10">
             <SectionTitle kicker="Price" title="料金" className="mb-space-2xl" />
+            <h3 className="mb-space-md font-serif-jp text-xl font-bold text-on-surface">AWLL Studioの利用料</h3>
+            <div className="grid grid-cols-1 gap-space-md md:grid-cols-2 lg:grid-cols-4">
+              {PLANS.map((p) => (
+                <PlanCard key={p.name} {...p} />
+              ))}
+            </div>
+            <p className="mt-space-md text-xs leading-relaxed text-on-surface-variant">
+              ※1年契約・自動更新です。アカウントごとの料金はかかりません。画面数・DB数・ストレージは追加枠で増やせます。
+            </p>
+            <h3 className="mt-space-2xl mb-space-md font-serif-jp text-xl font-bold text-on-surface">構築と保守の費用</h3>
             <dl className="border-t border-outline-variant/40">
               {COSTS.map((c) => (
                 <div key={c.label} className="flex flex-col gap-space-xs border-b border-outline-variant/40 py-space-md md:flex-row md:gap-space-xl">
@@ -271,7 +290,18 @@ export default function ServiceSystemPage() {
                 </div>
               ))}
             </dl>
-            <p className="mt-space-lg text-sm leading-relaxed text-on-surface-variant">詳しい料金は、規模と利用目的を伺ったうえでご案内します。お気軽にお問い合わせください。</p>
+            <div className="mt-space-2xl flex flex-col gap-space-md border-t-2 border-primary-container bg-surface-container-low p-space-lg lg:flex-row lg:items-center lg:gap-space-2xl lg:p-space-xl">
+              <p className="shrink-0 text-primary">
+                <span className="block text-sm font-medium">AWLL Studio 無料お試し</span>
+                <span className="font-latin text-4xl font-semibold">30</span>
+                <span className="font-serif-jp text-lg font-bold">日間 </span>
+                <span className="font-latin text-4xl font-semibold">0</span>
+                <span className="font-serif-jp text-lg font-bold">円</span>
+              </p>
+              <p className="text-sm leading-relaxed text-on-surface-variant lg:text-base">
+                実際の画面で使い勝手を確かめられます（画面5・データベース5まで）。終了から90日以内のご契約で、作ったデータを引き継げます。
+              </p>
+            </div>
           </div>
         </section>
 
