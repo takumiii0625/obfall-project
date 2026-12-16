@@ -1,4 +1,4 @@
-import type { ContactInput } from "@/lib/contact-schema";
+import { CONTACT_TYPES, type ContactInput } from "@/lib/contact-schema";
 
 /**
  * 問い合わせメール2通の本文・件名・ヘッダー（現行 App\Mail\ContactMail + resources/views/mails/*.blade.php の移植）。
@@ -45,6 +45,8 @@ export function formatAddress(displayName: string, address: string): string {
 function detailBlock(data: ContactInput): string {
   return [
     "=================",
+    `ご相談の種類： ${data.type ? CONTACT_TYPES[data.type] : "未選択"}`,
+    "",
     `お名前： ${data.name}`,
     "",
     `メールアドレス： ${data.email}`,

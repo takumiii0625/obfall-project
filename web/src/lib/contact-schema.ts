@@ -16,7 +16,30 @@ import { z } from "zod";
  *   全角数字・全角ハイフンは NFKC で半角にそろえてから検証する
  */
 
+/**
+ * ご相談の種類（任意。2026-12 追加）。key は /contact?type=<key> の値にも使う
+ */
+export const CONTACT_TYPES = {
+  contract: "受託開発（YUENを含む）",
+  system: "業務システム構築（AWLL Studio）",
+  ses: "SES",
+  assessment: "脆弱性診断",
+  pentest: "継続的ペネトレーションテスト",
+  products: "自社開発プロダクト",
+  other: "その他",
+} as const;
+
+export type ContactType = keyof typeof CONTACT_TYPES;
+
+const CONTACT_TYPE_KEYS = Object.keys(CONTACT_TYPES) as [ContactType, ...ContactType[]];
+
+/** URL の ?type= など外から来た値が、選べる種類かどうか */
+export function isContactType(value: unknown): value is ContactType {
+  return typeof value === "string" && (CONTACT_TYPE_KEYS as string[]).includes(value);
+}
+
 export const CONTACT_ATTRIBUTES = {
+  type: "ご相談の種類",
   name: "お名前",
   email: "メールアドレス",
   tel: "電話番号",
@@ -43,6 +66,8 @@ export const CONTACT_CONTENTS_MAX = 2000;
 const TEL_RE = /^\d+(-\d+)*$/;
 
 export const contactSchema = z.object({
+  // 未選択は ""。公開直後に古い画面から送られた場合（type なし）も受け付ける
+  type: z.enum(["", ...CONTACT_TYPE_KEYS], { error: `${CONTACT_ATTRIBUTES.type}が正しくありません。` }).default(""),
   name: z
     .string()
     .trim()
@@ -80,6 +105,7 @@ export type ContactInput = z.infer<typeof contactSchema>;
 
 /** フォームの生の値（検証前）。checkbox は boolean */
 export type ContactFormValues = {
+  type: ContactType | "";
   name: string;
   email: string;
   company: string;
@@ -89,6 +115,7 @@ export type ContactFormValues = {
 };
 
 export const EMPTY_CONTACT_VALUES: ContactFormValues = {
+  type: "",
   name: "",
   email: "",
   company: "",

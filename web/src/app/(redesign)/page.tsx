@@ -48,8 +48,10 @@ function AccentBar({ className = "bg-primary" }: { className?: string }) {
 const SERVICES = [
   { num: "01", name: "自社開発", href: "/service/products", bg: "bg-surface-container-low", offset: "lg:translate-y-0" },
   { num: "02", name: "受託開発", href: "/service/contract", bg: "bg-surface", offset: "lg:translate-y-8" },
-  { num: "03", name: "脆弱性診断", href: "/service/security", bg: "bg-surface", offset: "lg:-translate-y-4" },
+  { num: "03", name: "業務システム構築", href: "/service/system", bg: "bg-surface", offset: "lg:-translate-y-4" },
   { num: "04", name: "SES", href: "/service/ses", bg: "bg-surface-container-low", offset: "lg:translate-y-4" },
+  // 5 枚目は 2 列分の幅（2026-12 に 5 事業へ）
+  { num: "05", name: "セキュリティ対策", href: "/service/security", bg: "bg-surface-container-low", offset: "lg:translate-y-4", wide: true },
 ];
 
 export default async function Home() {
@@ -114,7 +116,7 @@ export default async function Home() {
                   <AccentBar />
                 </div>
                 <p className="text-[15px] leading-[2.1] text-on-surface-variant sm:text-[16px]">
-                  自社開発・受託開発・脆弱性診断・SESの4つの事業を通じて、人々の人生をより豊かにします。
+                  自社開発・受託開発・業務システム構築・SES・セキュリティ対策の5つの事業を通じて、人々の人生をより豊かにします。
                 </p>
                 <div className="pt-space-sm">
                   <TextLink href="/service">サービス詳細画面へ</TextLink>
@@ -124,7 +126,7 @@ export default async function Home() {
               <div className="grid grid-cols-1 gap-space-lg pt-4 sm:grid-cols-2 lg:col-span-7">
                 {SERVICES.map((s, i) => (
                   // カードを 1 枚ずつ順にフェードイン（遅延は 0.12 秒刻み）
-                  <div key={s.num} className="reveal" style={{ transitionDelay: `${0.1 + i * 0.12}s` }}>
+                  <div key={s.num} className={`reveal ${s.wide ? "sm:col-span-2" : ""}`} style={{ transitionDelay: `${0.1 + i * 0.12}s` }}>
                     <Link
                       href={s.href}
                       className={`group block h-full rounded-xl p-space-xl shadow-sm transition-all duration-300 hover:scale-[1.03] hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${s.bg} ${s.offset}`}
@@ -186,7 +188,7 @@ export default async function Home() {
                   <AccentBar className="bg-secondary" />
                 </div>
                 <p className="text-[15px] leading-[2.1] text-on-surface-variant sm:text-[16px]">
-                  自社開発・受託開発・SES・脆弱性診断の4つの領域で、
+                  自社開発・受託開発・業務システム構築・SES・セキュリティ対策の5つの領域で、
                   <br className="hidden lg:inline" />
                   &quot;つくる・支える・守る&quot;を軸に、課題解決に挑んでいます。
                 </p>

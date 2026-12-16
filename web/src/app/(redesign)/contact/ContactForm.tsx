@@ -9,6 +9,7 @@ import {
   CONTACT_EMAIL_MAX,
   CONTACT_NAME_MAX,
   CONTACT_TEL_MAX,
+  CONTACT_TYPES,
   EMPTY_CONTACT_VALUES,
   validateContact,
   type ContactErrors,
@@ -20,6 +21,8 @@ import { submitContact } from "@/app/(site)/contact/actions";
 type Step = "input" | "confirm";
 
 type Props = {
+  /** 「ご相談の種類」の初期値（/contact?type=... から） */
+  initialType: ContactFormValues["type"];
   /** 入力ステップのタイトル帯（サーバーで描画した PageHero） */
   heroInput: ReactNode;
   /** 確認ステップのタイトル帯 */
@@ -43,9 +46,9 @@ const ERROR_CLASS = "mt-1 text-sm text-error";
  * ロジックは既存 (site)/contact/_legacy/ContactForm.tsx と同じ（Zod 共有スキーマ・Server Action・Turnstile・ハニーポット）。
  * 確認ステップは HTML が無いため入力画面と同じ部品で構成（仮置き）。
  */
-export default function ContactForm({ heroInput, heroConfirm, breadcrumbInput, breadcrumbConfirm, turnstileSiteKey }: Props) {
+export default function ContactForm({ initialType, heroInput, heroConfirm, breadcrumbInput, breadcrumbConfirm, turnstileSiteKey }: Props) {
   const [step, setStep] = useState<Step>("input");
-  const [values, setValues] = useState<ContactFormValues>(EMPTY_CONTACT_VALUES);
+  const [values, setValues] = useState<ContactFormValues>({ ...EMPTY_CONTACT_VALUES, type: initialType });
   const [errors, setErrors] = useState<ContactErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [honeypot, setHoneypot] = useState("");
@@ -111,6 +114,7 @@ export default function ContactForm({ heroInput, heroConfirm, breadcrumbInput, b
             <Statement>入力内容をご確認ください。</Statement>
             <form method="post" onSubmit={submit} className="flex w-full flex-col gap-space-xl">
               <dl className="flex flex-col divide-y divide-outline-variant/40 rounded-lg border border-outline-variant/40 bg-surface-container-lowest shadow-sm">
+                <ConfirmRow label="ご相談の種類">{values.type ? CONTACT_TYPES[values.type] : "未選択"}</ConfirmRow>
                 <ConfirmRow label="お名前（10文字以内）" required>
                   {values.name}
                 </ConfirmRow>
@@ -167,6 +171,27 @@ export default function ContactForm({ heroInput, heroConfirm, breadcrumbInput, b
         <div className="mx-auto flex w-full max-w-[720px] flex-col">
           <Statement>お気軽にお問い合わせください。</Statement>
           <form method="post" onSubmit={goConfirm} noValidate className="relative flex w-full flex-col gap-space-xl">
+            <Field label="ご相談の種類" htmlFor="type" error={fieldError("type")}>
+              <div className="relative">
+                <select
+                  id="type"
+                  name="type"
+                  value={values.type}
+                  onChange={(e) => update("type", e.target.value as ContactFormValues["type"])}
+                  className={`${INPUT_CLASS} appearance-none pr-12`}
+                >
+                  <option value="">選択してください（任意）</option>
+                  {Object.entries(CONTACT_TYPES).map(([key, label]) => (
+                    <option key={key} value={key}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
+                <svg className="pointer-events-none absolute top-1/2 right-4 h-5 w-5 -translate-y-1/2 text-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                  <path d="M6 9l6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </div>
+            </Field>
             <Field label="お名前（10文字以内）" htmlFor="name" required error={fieldError("name")}>
               <input
                 type="text"

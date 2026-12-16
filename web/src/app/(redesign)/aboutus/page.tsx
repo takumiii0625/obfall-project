@@ -87,8 +87,48 @@ export default function AboutUsPage() {
               <Row label="資本金">
                 <span className="font-latin text-[17px]">1,000,000</span>円
               </Row>
+              <Row label="事業内容">
+                <ul className="space-y-space-xs leading-relaxed">
+                  <li>自社開発事業</li>
+                  <li>受託開発事業</li>
+                  <li>業務システム構築（AWLL Studio 構築パートナー）</li>
+                  <li>SES事業</li>
+                  <li>セキュリティ対策（脆弱性診断・継続的ペネトレーションテスト）</li>
+                </ul>
+              </Row>
               <Row label="取引先銀行">みずほ銀行</Row>
             </dl>
+
+            {/* 代表メッセージ（文言の出典: 会社紹介資料 2026年12月 6p） */}
+            <section className="mt-space-3xl">
+              <h3 className="inline-block border-b-2 border-primary-container pb-space-sm font-serif-jp text-lg font-bold tracking-tight text-on-surface">代表メッセージ</h3>
+              <div className="mt-space-xl grid grid-cols-1 gap-space-xl lg:grid-cols-12 lg:gap-space-2xl">
+                <p className="font-serif-jp text-[22px] leading-relaxed font-bold text-on-surface lg:col-span-5 lg:text-[28px]">
+                  働くすべての人に、
+                  <br />
+                  自分の人生の主人公で
+                  <br className="hidden lg:inline" />
+                  あってほしい。
+                </p>
+                <div className="space-y-space-md text-sm leading-loose text-on-surface-variant lg:col-span-7 lg:text-base">
+                  <p>
+                    教育学部で教員を目指していましたが、社会を知らないまま教壇に立つことに怖さを感じました。プログラミング教育が必修化された年、技術を学んで学校現場に還元しようとエンジニアの道へ進みました。
+                  </p>
+                  <p>
+                    給料日の2日後には貯金がゼロになる生活。自分の人生を後回しにして働く人の多さも知りました。だからこそ、働く人が自分の人生の主人公になれる社会をつくろうと、OBFallを創業しました。
+                  </p>
+                  <p className="font-medium text-on-surface">お客様にも、社員にも、不義理をしない。それが、私たちがいちばん大切にしている約束です。</p>
+                  <div className="border-t border-outline-variant/40 pt-space-md">
+                    <p className="text-sm text-on-surface">
+                      代表取締役 <span className="ml-space-sm font-serif-jp text-lg font-bold">上遠野 博紀</span>
+                    </p>
+                    <p className="mt-space-sm text-sm leading-relaxed">
+                      1997年生まれ、群馬県出身。大学は教育学部で、教員免許を保有。IT業界で開発エンジニアとして従事したのち、2022年にOBFall株式会社を創業。
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </section>
           </div>
         </div>
 

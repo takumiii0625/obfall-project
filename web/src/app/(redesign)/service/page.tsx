@@ -8,22 +8,24 @@ import CardLink from "@/components/redesign/CardLink";
 
 export const metadata: Metadata = {
   title: "Services | OBFall Inc.",
+  description: "OBFallの5つの事業。つくる（自社開発・受託開発・業務システム構築）、支える（SES）、守る（セキュリティ対策）で、お客様の挑戦を支えます。",
 };
 
-/** 4事業（文言は既存 (site)/service/_legacy/page.tsx の SERVICES） */
+/** 5事業（業務システム構築は 2026-12 追加。並びと「つくる・支える・守る」の分け方は会社紹介資料 2026年12月 7p） */
 const SERVICES = [
   { num: "01", kicker: "Products", title: "自社開発", en: "IT × Vision", desc: "人と社会の可能性を広げる、自社プロダクト。", href: "/service/products" },
   { num: "02", kicker: "Contract Development", title: "受託開発", en: "IT × Collaboration", desc: "ともにつくり、ともに前へ。", href: "/service/contract" },
-  { num: "03", kicker: "Team Support", title: "SES", en: "IT × Team", desc: "人が輝く現場を、技術で支える。", href: "/service/ses" },
-  { num: "04", kicker: "Security", title: "脆弱性診断", en: "Security × Engineering", desc: "安全は、後付けではなく、設計から。", href: "/service/security" },
+  { num: "03", kicker: "Business System", title: "業務システム構築", en: "IT × Platform", desc: "業務の形のまま、システムに。", href: "/service/system" },
+  { num: "04", kicker: "Team Support", title: "SES", en: "IT × Team", desc: "人が輝く現場を、技術で支える。", href: "/service/ses" },
+  { num: "05", kicker: "Security", title: "セキュリティ対策", en: "Security × Engineering", desc: "安全は、後付けではなく、設計から。", href: "/service/security" },
 ];
 
 /**
  * サービス一覧 GET /service（リデザイン版。design/stitch/service.html を参考）
- * 01 と 04 は横長の大カード、02 と 03 は 2 列の小カード（HTML の非対称レイアウト）。
+ * 「つくる」は 01 が横長の大カード・02 と 03 が 2 列の小カード、「支える」「守る」は 1 枚ずつ 2 列に並べる。
  */
 export default function ServicePage() {
-  const [s1, s2, s3, s4] = SERVICES;
+  const [s1, s2, s3, s4, s5] = SERVICES;
   return (
     <>
       <Header />
@@ -34,7 +36,7 @@ export default function ServicePage() {
           statement="ITの力で、人と社会の可能性を広げる。"
           body={
             <p>
-              自社開発・受託開発・脆弱性診断・SESの4つの事業を通じて、
+              自社開発・受託開発・業務システム構築・SES・セキュリティ対策の5つの事業を通じて、
               <br className="hidden lg:inline" />
               テクノロジーで人生をより豊かにします。
             </p>
@@ -50,12 +52,24 @@ export default function ServicePage() {
           </div>
 
           <div className="wrap relative z-10 space-y-space-xl lg:space-y-space-2xl">
-            <WideCard {...s1} numColor="text-primary-container" chipColor="bg-surface-container text-primary" accent />
-            <div className="grid grid-cols-1 items-start gap-space-xl lg:grid-cols-2">
-              <SmallCard {...s2} numColor="text-primary" chipColor="bg-surface-container-high text-secondary" />
-              <SmallCard {...s3} numColor="text-primary-container" chipColor="bg-surface-container text-primary-container" />
+            <div className="space-y-space-lg">
+              <GroupTitle>つくる</GroupTitle>
+              <WideCard {...s1} numColor="text-primary-container" chipColor="bg-surface-container text-primary" accent />
+              <div className="grid grid-cols-1 items-start gap-space-lg lg:grid-cols-2">
+                <SmallCard {...s2} numColor="text-primary" chipColor="bg-surface-container-high text-secondary" />
+                <SmallCard {...s3} numColor="text-primary" chipColor="bg-surface-container-high text-secondary" />
+              </div>
             </div>
-            <WideCard {...s4} numColor="text-secondary" chipColor="bg-surface-container text-tertiary" />
+            <div className="grid grid-cols-1 items-start gap-space-xl lg:grid-cols-2 lg:gap-space-lg">
+              <div className="space-y-space-lg">
+                <GroupTitle>支える</GroupTitle>
+                <SmallCard {...s4} numColor="text-primary-container" chipColor="bg-surface-container text-primary" />
+              </div>
+              <div className="space-y-space-lg">
+                <GroupTitle>守る</GroupTitle>
+                <SmallCard {...s5} numColor="text-secondary" chipColor="bg-surface-container text-tertiary" />
+              </div>
+            </div>
           </div>
         </section>
 
@@ -63,6 +77,16 @@ export default function ServicePage() {
       </main>
       <Footer />
     </>
+  );
+}
+
+/** 「つくる・支える・守る」の見出し */
+function GroupTitle({ children }: { children: string }) {
+  return (
+    <h2 className="flex items-center gap-space-md font-serif-jp text-xl font-bold text-on-surface lg:text-2xl">
+      <span>{children}</span>
+      <span className="h-px flex-1 bg-outline-variant/60" aria-hidden="true" />
+    </h2>
   );
 }
 

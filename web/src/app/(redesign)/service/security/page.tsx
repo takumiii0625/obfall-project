@@ -8,9 +8,15 @@ import SectionTitle from "@/components/redesign/SectionTitle";
 import BleedWord from "@/components/redesign/BleedWord";
 import ValueCard, { type ValueCardItem } from "@/components/redesign/ValueCard";
 import TextLink from "@/components/redesign/TextLink";
+import CardLink from "@/components/redesign/CardLink";
+import PlanCard, { type PlanCardItem } from "@/components/redesign/PlanCard";
+import StepFlow, { type StepItem } from "@/components/redesign/StepFlow";
+import ContactCta from "@/components/redesign/ContactCta";
 
 export const metadata: Metadata = {
-  title: "脆弱性診断（Vulnerability Assessment） | OBFall Inc.",
+  title: "セキュリティ対策（脆弱性診断） | OBFall Inc.",
+  description:
+    "ホワイトハッカーが攻撃者の視点でWebサイト・システムを診断。小規模診断は20万円〜（税別）、お問い合わせから報告書まで約2週間。開発会社だから、見つかった後の改修まで相談できます。",
 };
 
 /** 文言は既存 (site)/service/security/_legacy/page.tsx の APPROACH / TARGETS / WHY_US */
@@ -77,8 +83,74 @@ const WHY_US: ValueCardItem[] = [
   },
 ];
 
+/* ここから下の文言の出典: 「Webサイト・システム セキュリティ診断」2026年11月 */
+
+const SELF_CHECKS = [
+  "公開しているWebサイト・システムを把握している",
+  "それぞれ誰が管理しているか分かる",
+  "最後に脆弱性診断をした時期が分かる",
+  "PHP・フレームワーク等が古くないか把握している",
+  "個人情報・決済情報をどこで扱っているか分かる",
+  "事故時に誰へ連絡し、何を止めるか決まっている",
+];
+
+const STEPS: StepItem[] = [
+  { title: "お問い合わせ", desc: "何を診断すればいいか分からない段階でも、ご相談いただけます。" },
+  { title: "問診票・テストアカウント", desc: "サービスの概要・機能・環境を伺い、実際の画面を確認します。" },
+  { title: "URL一覧とお見積り", desc: "ホワイトハッカーが重要な機能を選び、診断するURLを一覧で提示します。ここまで無料です。" },
+  { title: "診断実施", desc: "手動とツールを組み合わせ、攻撃者の視点で確認します。" },
+  { title: "報告書", desc: "危険度、再現手順、対策案をまとめてお渡しします。" },
+];
+
+const REPORTS = [
+  {
+    who: "経営者の方へ",
+    title: "「どれくらい危ないか」が分かる",
+    items: ["A〜Eの総合評価とリスクレベル", "どこから対応するかの優先順位"],
+  },
+  {
+    who: "開発者の方へ",
+    title: "「どこを、どう直すか」が分かる",
+    items: ["そのまま確認できる再現手順", "何をどう直すかを明記した対策案", "問題箇所をURL単位で特定した対象リクエスト"],
+  },
+];
+
+const PLANS: PlanCardItem[] = [
+  { name: "無料簡易チェック", price: "0", unit: "円", note: "入口の確認", features: ["1機能を対象", "自動診断が中心", "本診断前の簡易確認"] },
+  { name: "小規模診断", price: "20", unit: "万円〜", note: "最大10リクエスト", features: ["手動＋ツール", "報告書込み", "再診断は別途お見積り"] },
+  { name: "標準診断", price: "60", unit: "万円〜", note: "30リクエスト程度", features: ["手動＋ツール", "報告書込み", "再診断1回込み"], recommended: true },
+];
+
+const OPTIONS = [
+  { label: "診断結果レビュー会", price: "5万円〜", desc: "ホワイトハッカーが結果・優先順位・改修方針を直接説明します。" },
+  { label: "改修対応", price: "別途お見積り", desc: "ご希望があれば、OBFallの開発チームがそのまま対応します。" },
+  { label: "ネットワーク診断", price: "別途お見積り", desc: "ご要望に応じて対応します。事前にご相談ください。" },
+  { label: "Web環境チェック", price: "0円", desc: "PHP・フレームワーク・ライブラリの既知の重大な脆弱性やサポート状況を確認します。" },
+  { label: "アップデート・パッチ対応", price: "5万円〜", desc: "軽微な更新・パッチ適用を想定しています。互換性の確認やコード修正が必要な場合は、事前にお見積りします。" },
+];
+
+const CATEGORIES = [
+  "SQLインジェクション",
+  "クロスサイトスクリプティング",
+  "認可制御の不備",
+  "認証・セッション管理",
+  "CSRF",
+  "コマンドインジェクション",
+  "ディレクトリトラバーサル",
+  "オープンリダイレクト",
+  "情報漏えい",
+  "ファイルアップロード",
+  "セキュリティ設定不備",
+  "サービス運用妨害",
+  "SSRF",
+  "クリックジャッキング",
+  "HSTS / HTTPヘッダ",
+  "APIアクセス制御",
+];
+
 /**
- * 脆弱性診断紹介 GET /service/security（リデザイン版。service/contract の構成を流用）
+ * セキュリティ対策 GET /service/security（リデザイン版。service/contract の構成を流用）
+ * 2026-12: 名称を「脆弱性診断」から変更し、選び方・セルフチェック・流れ・報告書・料金を追加
  */
 export default function ServiceSecurityPage() {
   const [a1, a2, a3, a4] = APPROACH;
@@ -103,6 +175,35 @@ export default function ServiceSecurityPage() {
             </p>
           }
         />
+
+        {/* 2 つのメニューの選び方 */}
+        <section className="relative w-full overflow-clip border-t border-surface-container-high bg-surface-container-lowest py-space-2xl lg:py-space-3xl">
+          <div className="wrap relative z-10">
+            <SectionTitle kicker="Menu" title="目的に合わせて選べる、2つの対策" className="mb-space-2xl" />
+            <div className="grid grid-cols-1 gap-space-lg lg:grid-cols-2">
+              <article className="flex flex-col justify-between gap-space-lg border-t-2 border-primary-container bg-surface-container-low p-space-lg shadow-sm lg:p-space-xl">
+                <div>
+                  <p className="text-xs font-medium text-primary">まず、今の状態を確かめたい</p>
+                  <h3 className="mt-space-xs font-serif-jp text-2xl font-bold text-on-surface">脆弱性診断</h3>
+                  <p className="mt-space-md text-sm leading-relaxed text-on-surface-variant lg:text-base">
+                    ホワイトハッカーが手動とツールで弱点を洗い出し、直し方まで報告します。はじめての診断や、公開前の確認に向いています。
+                  </p>
+                </div>
+                <CardLink href="#price">料金を見る</CardLink>
+              </article>
+              <article className="flex flex-col justify-between gap-space-lg border-t-2 border-secondary bg-surface-container-low p-space-lg shadow-sm lg:p-space-xl">
+                <div>
+                  <p className="text-xs font-medium text-primary">更新が多く、確認を続けたい</p>
+                  <h3 className="mt-space-xs font-serif-jp text-2xl font-bold text-on-surface">継続的ペネトレーションテスト</h3>
+                  <p className="mt-space-md text-sm leading-relaxed text-on-surface-variant lg:text-base">
+                    AIペネトレーションテスト「RidgeBot」で、実際に侵入できるかを年間を通じて何度でも確かめます。リリースの多いサービスに向いています。
+                  </p>
+                </div>
+                <CardLink href="/service/security/pentest">詳しく見る</CardLink>
+              </article>
+            </div>
+          </div>
+        </section>
 
         {/* 大切にしていること */}
         <section className="relative w-full overflow-clip border-y border-surface-container-high bg-surface-container-low py-space-2xl lg:py-space-3xl">
@@ -152,6 +253,101 @@ export default function ServiceSecurityPage() {
           </div>
         </section>
 
+        {/* セルフチェック */}
+        <section className="relative w-full overflow-clip border-b border-surface-container-high bg-surface-container-low py-space-2xl lg:py-space-3xl">
+          <BleedWord className="top-8 right-4 text-[120px] font-bold text-on-surface opacity-[0.03] lg:text-[180px]">CHECK</BleedWord>
+          <div className="wrap relative z-10">
+            <SectionTitle kicker="Self Check" title="この6つに、答えられますか" className="mb-space-2xl" />
+            <ol className="grid grid-cols-1 gap-space-md md:grid-cols-2">
+              {SELF_CHECKS.map((c, i) => (
+                <li key={c} className="flex items-center gap-space-md bg-surface-container-lowest px-space-lg py-space-md shadow-sm">
+                  <span className="font-latin text-xl text-primary">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="min-w-0 text-sm text-on-surface lg:text-base">{c}</span>
+                </li>
+              ))}
+            </ol>
+            <p className="mt-space-lg text-sm leading-loose text-on-surface-variant lg:text-base">
+              「分からない」が3つ以上あれば、一度確認することをおすすめします。「分からない」は、危険という意味ではありません。
+            </p>
+          </div>
+        </section>
+
+        {/* 流れ */}
+        <section className="relative w-full overflow-clip border-b border-surface-container-high bg-surface-container-lowest py-space-2xl lg:py-space-3xl">
+          <BleedWord className="top-6 left-6 text-[120px] font-bold text-on-surface opacity-[0.03] lg:text-[180px]">FLOW</BleedWord>
+          <div className="wrap relative z-10">
+            <SectionTitle kicker="Flow" title="お問い合わせから報告書まで、約2週間" className="mb-space-2xl" />
+            <StepFlow steps={STEPS} />
+          </div>
+        </section>
+
+        {/* 報告書 */}
+        <section className="relative w-full overflow-clip border-b border-surface-container-high bg-surface-container-low py-space-2xl lg:py-space-3xl">
+          <div className="wrap relative z-10">
+            <SectionTitle kicker="Report" title="経営者にも、開発者にも伝わる報告書" className="mb-space-2xl" />
+            <div className="grid grid-cols-1 gap-space-lg lg:grid-cols-2">
+              {REPORTS.map((r) => (
+                <article key={r.who} className="border-l-2 border-primary-container bg-surface-container-lowest p-space-lg shadow-sm lg:p-space-xl">
+                  <p className="text-xs font-medium text-primary">{r.who}</p>
+                  <h3 className="mt-space-xs font-serif-jp text-xl font-bold text-on-surface">{r.title}</h3>
+                  <ul className="mt-space-md list-disc space-y-space-xs pl-5 text-sm leading-relaxed text-on-surface-variant marker:text-primary-container lg:text-base">
+                    {r.items.map((t) => (
+                      <li key={t}>{t}</li>
+                    ))}
+                  </ul>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* 料金 */}
+        <section id="price" className="relative w-full scroll-mt-20 overflow-clip border-b border-surface-container-high bg-surface-container-lowest py-space-2xl lg:py-space-3xl">
+          <BleedWord className="top-6 left-6 text-[120px] font-bold text-on-surface opacity-[0.03] lg:text-[180px]">PRICE</BleedWord>
+          <div className="wrap relative z-10">
+            <SectionTitle kicker="Price" title="脆弱性診断の料金" className="mb-space-lg" />
+            <p className="mb-space-2xl text-sm leading-loose text-on-surface-variant lg:text-base">初期費用はかかりません。診断の品質は落とさず、対象の範囲で価格を調整します。</p>
+            <div className="grid grid-cols-1 gap-space-lg lg:grid-cols-3">
+              {PLANS.map((p) => (
+                <PlanCard key={p.name} {...p} />
+              ))}
+            </div>
+            <h3 className="mt-space-2xl mb-space-md font-serif-jp text-xl font-bold text-on-surface">あわせて頼めること</h3>
+            <dl className="border-t border-outline-variant/40">
+              {OPTIONS.map((o) => (
+                <div key={o.label} className="grid grid-cols-1 gap-space-xs border-b border-outline-variant/40 py-space-md md:grid-cols-12 md:gap-space-lg">
+                  <dt className="text-sm font-medium text-on-surface md:col-span-3">{o.label}</dt>
+                  <dd className="text-sm font-bold text-primary md:col-span-2">{o.price}</dd>
+                  <dd className="text-sm leading-relaxed text-on-surface-variant md:col-span-7">{o.desc}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-space-md text-xs leading-relaxed text-on-surface-variant">
+              ※料金はすべて税別です。具体的な料金とスケジュールは、対象のシステムと診断範囲を確認したうえでご提示します。
+            </p>
+
+            <details className="case-details group mt-space-xl border border-surface-container-high bg-surface-container-low">
+              <summary className="cursor-pointer px-space-lg py-space-md text-sm font-medium text-primary">診断基準・診断方式・主な診断項目（技術担当の方へ）</summary>
+              <div className="case-details__body space-y-space-md px-space-lg pb-space-lg text-sm leading-relaxed text-on-surface-variant">
+                <p>
+                  <strong className="text-on-surface">診断基準：</strong>OWASP Top 10、OWASP ASVS
+                </p>
+                <p>
+                  <strong className="text-on-surface">診断方式：</strong>
+                  Burp Suite Professionalによる自動診断の結果を手動で検証し、認可・業務ロジック・多段階フローはホワイトハッカーが手動で確認します。
+                </p>
+                <ul className="flex flex-wrap gap-space-sm">
+                  {CATEGORIES.map((c) => (
+                    <li key={c} className="rounded-full bg-surface-container-lowest px-3 py-1 text-xs text-on-surface">
+                      {c}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </details>
+          </div>
+        </section>
+
         {/* 選ばれる理由 */}
         <section className="relative w-full overflow-clip border-b border-surface-container-high bg-surface-container-low py-space-2xl lg:py-space-3xl">
           <BleedWord className="top-8 right-4 text-[120px] font-bold text-on-surface opacity-[0.03] lg:text-[180px]">WHY US</BleedWord>
@@ -169,7 +365,14 @@ export default function ServiceSecurityPage() {
           </div>
         </section>
 
-        <Breadcrumb items={[{ label: "サービス", href: "/service" }, { label: "脆弱性診断" }]} />
+        <ContactCta
+          title="まずは、重要なところだけでも確認しませんか"
+          desc="診断の範囲が決まっていなくても大丈夫です。お見積りの前に、ホワイトハッカーが無料で診断対象を整理します。"
+          type="assessment"
+          buttonLabel="診断を相談する"
+        />
+
+        <Breadcrumb items={[{ label: "サービス", href: "/service" }, { label: "セキュリティ対策" }]} />
       </main>
       <Footer />
     </>

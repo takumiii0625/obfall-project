@@ -8,6 +8,9 @@ import BleedWord from "@/components/redesign/BleedWord";
 import Butterfly from "@/components/redesign/Butterfly";
 import ValueCard from "@/components/redesign/ValueCard";
 
+import PlanCard from "@/components/redesign/PlanCard";
+import ContactCta from "@/components/redesign/ContactCta";
+
 export const metadata: Metadata = {
   title: "受託開発（Contract Development） | OBFall Inc.",
 };
@@ -59,6 +62,13 @@ const WHY_US = [
     title: "成長を支える開発文化",
     desc: "自社開発・SESで培ったノウハウを常にアップデートし、プロジェクトごとに新しい価値を生み出す仕組みを持っています。開発を通じて、人も、企業も、社会も前へ進むことを目指します。",
   },
+];
+
+/** YUEN（文言の出典: 会社紹介資料 2026年12月 20p） */
+const YUEN = [
+  { issue: "高額な開発費で、構想を断念してしまう", title: "初期開発費0円・月額制", desc: "開発費と保守費用を、月額で平準化します。" },
+  { issue: "補助金の採択を待つ間に、機会を逃してしまう", title: "いますぐ着手できる", desc: "大きな予算の確保を待たず、要件整理から始められます。" },
+  { issue: "AIや非エンジニアによる開発で、品質が見えない", title: "ホワイトハッカーが在籍", desc: "設計からセキュリティを意識し、脆弱性診断にも対応します。" },
 ];
 
 /**
@@ -143,6 +153,40 @@ export default function ServiceContractPage() {
             </div>
           </div>
         </section>
+
+        {/* YUEN */}
+        <section id="yuen" className="relative w-full scroll-mt-20 overflow-clip bg-surface-container-low py-space-2xl lg:py-space-3xl">
+          <BleedWord className="top-8 right-4 text-[120px] font-bold text-on-surface opacity-[0.035] lg:text-[180px]">YUEN</BleedWord>
+          <div className="wrap relative z-10">
+            <SectionTitle kicker="New Service" title="YUEN：縁から始める、伴走型システム開発" className="mb-space-lg" />
+            <p className="mb-space-2xl max-w-3xl text-sm leading-loose text-on-surface-variant lg:text-base">
+              まず作る。使いながら、一緒に育てる。初期開発費0円から始められる、サブスク型の開発サービスです。
+            </p>
+            <div className="grid grid-cols-1 gap-space-lg lg:grid-cols-12">
+              <ul className="flex flex-col gap-space-md lg:col-span-7">
+                {YUEN.map((y) => (
+                  <li key={y.title} className="flex-1 border-l-2 border-primary-container bg-surface-container-lowest p-space-lg shadow-sm">
+                    <p className="text-xs text-on-surface-variant">{y.issue}</p>
+                    <h3 className="mt-space-xs font-serif-jp text-lg font-bold text-on-surface">{y.title}</h3>
+                    <p className="mt-space-xs text-sm leading-relaxed text-on-surface-variant">{y.desc}</p>
+                  </li>
+                ))}
+              </ul>
+              <div className="lg:col-span-5">
+                <PlanCard
+                  name="料金（月額・保守込み）"
+                  price="10"
+                  unit="万円〜"
+                  note="初期開発費 0円"
+                  features={["先着10社は月額7万円〜", "レベニューシェアなし", "最低契約期間は2年", "3年目以降は月額5万円〜で保守を継続可能"]}
+                />
+              </div>
+            </div>
+            <p className="mt-space-md text-xs leading-relaxed text-on-surface-variant">※初期開発費0円は、直接またはご紹介の案件に限ります。</p>
+          </div>
+        </section>
+
+        <ContactCta title="つくりたいものを、聞かせてください" desc="構想の段階でも大丈夫です。事業の背景から一緒に整理し、進め方をご提案します。" type="contract" />
 
         <Breadcrumb items={[{ label: "サービス", href: "/service" }, { label: "受託開発" }]} />
       </main>
