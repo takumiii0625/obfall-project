@@ -1,4 +1,4 @@
-import { and, eq, isNotNull, isNull, sql } from "drizzle-orm";
+import { and, eq, isNotNull, isNull, lte, sql } from "drizzle-orm";
 import { db, dbWrite, type Db } from "@/db";
 import { admins, type AdminRow } from "@/db/schema";
 
@@ -49,31 +49,33 @@ export async function findActiveAdminById(id: number): Promise<AdminRow | null> 
   return rows[0] ?? null;
 }
 
-/** ロック解除（現行: ロックから1時間経過後の初回ログイン試行時） */
-export async function unlockAdmin(id: number): Promise<void> {
-  await dbWrite().update(admins).set({ login_locked_at: null, login_failed_count: 0 }).where(eq(admins.id, id));
-}
-
-/** ログイン成功: 失敗回数をリセット */
-export async function resetLoginFailures(id: number): Promise<void> {
-  await dbWrite().update(admins).set({ login_failed_count: 0 }).where(eq(admins.id, id));
-}
-
 /**
- * ログイン失敗: 回数を +1 し、閾値に達したら login_locked_at を記録する。
- * 戻り値は更新後の失敗回数。
+ * パスワード照合の前に、失敗回数を先に +1 して「試行の枠」を確保する。枠が無い（ロック中）なら false。
+ * 照合後に数えると、同時に大量に送られた試行がロック前に全部通ってしまうため、1 文の UPDATE で確保する
+ * （同じ行の UPDATE は直列に実行され、後続は確定後の login_locked_at で条件を再評価する）。
+ * 6 回目の枠を取った時点で login_locked_at を記録し、照合に成功したら resetLoginFailures() で戻す。
  */
-export async function recordLoginFailure(id: number): Promise<number> {
+export async function reserveLoginAttempt(id: number): Promise<boolean> {
+  // ロックから1時間経過していれば解除（条件付きなので、同時に掛かった新しいロックは消さない）
+  await dbWrite()
+    .update(admins)
+    .set({ login_locked_at: null, login_failed_count: 0 })
+    .where(and(eq(admins.id, id), lte(admins.login_locked_at, new Date(Date.now() - LOGIN_LOCK_MS))));
+
   const rows = await dbWrite()
     .update(admins)
-    .set({ login_failed_count: sql`${admins.login_failed_count} + 1` })
-    .where(eq(admins.id, id))
-    .returning({ count: admins.login_failed_count });
-  const count = rows[0]?.count ?? 0;
-  if (count >= LOGIN_LOCK_THRESHOLD) {
-    await dbWrite().update(admins).set({ login_locked_at: new Date() }).where(eq(admins.id, id));
-  }
-  return count;
+    .set({
+      login_failed_count: sql`${admins.login_failed_count} + 1`,
+      login_locked_at: sql`CASE WHEN ${admins.login_failed_count} + 1 >= ${LOGIN_LOCK_THRESHOLD} THEN now() END`,
+    })
+    .where(and(eq(admins.id, id), isNull(admins.login_locked_at)))
+    .returning({ id: admins.id });
+  return rows.length > 0;
+}
+
+/** ログイン成功: 失敗回数とロックをリセット */
+export async function resetLoginFailures(id: number): Promise<void> {
+  await dbWrite().update(admins).set({ login_failed_count: 0, login_locked_at: null }).where(eq(admins.id, id));
 }
 
 /**
@@ -100,9 +102,23 @@ export async function activateInitialAdmin(
   return rows.length;
 }
 
-/** PW 再設定トークンを保存（現行 forgotPwExecute: remember_token）。executor にトランザクションを渡せる */
-export async function setPasswordResetToken(id: number, token: string | null, executor: Db = dbWrite()): Promise<void> {
-  await executor.update(admins).set({ remember_token: token }).where(eq(admins.id, id));
+/**
+ * PW 再設定トークンを保存（現行 forgotPwExecute: remember_token）。executor にトランザクションを渡せる。
+ * 読み取り時のトークン（previous）から変わっていない場合だけ更新し、同時送信では 1 件だけ true になる
+ */
+export async function setPasswordResetToken(
+  id: number,
+  previous: string | null,
+  token: string,
+  executor: Db = dbWrite(),
+): Promise<boolean> {
+  const unchanged = previous === null ? isNull(admins.remember_token) : eq(admins.remember_token, previous);
+  const rows = await executor
+    .update(admins)
+    .set({ remember_token: token })
+    .where(and(eq(admins.id, id), unchanged))
+    .returning({ id: admins.id });
+  return rows.length > 0;
 }
 
 /** トークンから管理者を検索（現行 setPwInput: remember_token 一致、退職・削除済みを除く） */

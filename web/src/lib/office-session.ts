@@ -1,6 +1,7 @@
 import "server-only";
 import { redirect } from "next/navigation";
 import { auth, signOut } from "@/auth";
+import { requireAdminGate } from "@/lib/admin-gate-server";
 import { findActiveAdminById } from "@/lib/admins";
 import type { AdminRow } from "@/db/schema";
 
@@ -12,6 +13,7 @@ import type { AdminRow } from "@/db/schema";
  *   移行後は常に有効にする（差分として報告）。
  */
 export async function requireActiveAdmin(): Promise<AdminRow> {
+  await requireAdminGate();
   const session = await auth();
   const id = Number(session?.user?.id);
   if (!session?.user || !Number.isInteger(id) || id <= 0) {

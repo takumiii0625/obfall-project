@@ -39,6 +39,7 @@ Laravel 8 製サイト（obfall.com）を Next.js（React + TypeScript）へ移�
   - 自社開発 CRUD: 一覧 `(office)/inhouse_developments`、詳細 `[id]`、登録 `create/input`、編集 `[id]/edit/input`。お知らせと同じ構成（`lib/development-schema.ts` / `lib/developments.ts` / `lib/office-development-links.ts` / `components/office/DevelopmentForm.tsx`）。画像は1枚で、公開側は DB を読まないため再検証は不要
   - 一覧の削除ボタン（`components/office/DeleteRowButton.tsx`）と公開ステータス・件数・ページャーの部品は両 CRUD で共用
   - 認証: Auth.js（Credentials、JWT Cookie、120分スライド）。`web/src/auth.ts`（照合・ロック判定）、`web/src/auth.config.ts`（DB 非依存部分。proxy と共有）、`web/src/proxy.ts`（ルートガード）
+  - 手前の鍵（Basic 認証）: `lib/admin-gate.ts`。`ADMIN_GATE_USER` / `ADMIN_GATE_PASSWORD` が本番ビルドで未設定なら管理画面は 404。proxy と処理側の両方で確認するため、管理系の Server Action を足すときは `requireAdminGate()`（ログイン後なら `requireActiveAdmin()` に含まれる）を必ず先頭で呼ぶ
   - ログイン後ページは必ず `requireActiveAdmin()`（`web/src/lib/office-session.ts`）を呼ぶ（退職・削除済み管理者の強制ログアウト）
   - 管理者テーブルの操作は `web/src/lib/admins.ts`、パスワードは `web/src/lib/password.ts`（bcryptjs、`$2y$` 互換）
   - ローカルの管理者: `test@co.jp`（初期管理者 → /init/input）、`dev@example.com`（有効）。パスワードはどちらも `!Pass0120`（シード）

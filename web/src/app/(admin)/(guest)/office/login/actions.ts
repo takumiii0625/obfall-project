@@ -3,6 +3,7 @@
 import { AuthError, CredentialsSignin } from "next-auth";
 import { cookies } from "next/headers";
 import { signIn } from "@/auth";
+import { requireAdminGate } from "@/lib/admin-gate-server";
 import { validateLogin } from "@/lib/office-auth-schema";
 import type { LoginState } from "./login-state";
 
@@ -26,6 +27,8 @@ const AFTER_LOGIN = "/admins/newses";
  * 成功時は redirect() せず遷移先を返す（フルページ遷移が必要。login-state.ts 参照）。
  */
 export async function loginAction(_prev: LoginState, formData: FormData): Promise<LoginState> {
+  await requireAdminGate();
+
   const raw = {
     email: String(formData.get("email") ?? ""),
     password: String(formData.get("password") ?? ""),

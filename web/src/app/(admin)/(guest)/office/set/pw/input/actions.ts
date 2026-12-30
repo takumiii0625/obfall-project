@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { dbWrite } from "@/db";
+import { requireAdminGate } from "@/lib/admin-gate-server";
 import { completePasswordReset, findAdminByResetToken } from "@/lib/admins";
 import { getAppUrl } from "@/lib/app-url";
 import { buildSetPwMail, officeMailFrom } from "@/lib/mail/office-mail";
@@ -18,6 +19,8 @@ import { SET_PW_PATH, type SetPwState } from "./set-pw-state";
  * - password / remember_token=null / activated_at を更新し、完了メールを送る。送信失敗ならロールバック
  */
 export async function setPwAction(_prev: SetPwState, formData: FormData): Promise<SetPwState> {
+  await requireAdminGate();
+
   const values = {
     token: String(formData.get("token") ?? ""),
     expires: String(formData.get("expires") ?? ""),

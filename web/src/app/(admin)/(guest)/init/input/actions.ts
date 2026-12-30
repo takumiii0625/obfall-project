@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { auth, signOut } from "@/auth";
+import { requireAdminGate } from "@/lib/admin-gate-server";
 import { activateInitialAdmin } from "@/lib/admins";
 import { hasMailDns } from "@/lib/email-dns";
 import { EMAIL_MESSAGE, initSchema, validateWith } from "@/lib/office-auth-schema";
@@ -16,6 +17,8 @@ import type { InitState } from "./init-state";
  * - 現行の initComplete がセッションを flush するのに合わせ、更新後にサインアウトして /init/complete へ
  */
 export async function initAction(_prev: InitState, formData: FormData): Promise<InitState> {
+  await requireAdminGate();
+
   const session = await auth();
   const adminId = Number(session?.user?.id);
   if (!session?.user?.needsInit || !Number.isInteger(adminId) || adminId <= 0) {
